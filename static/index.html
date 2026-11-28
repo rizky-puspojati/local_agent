@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="WALLE.png">
+  <title>WALLE</title>
+  <style>
+    :root {
+      --bg-main: #0a0a0c;
+      --bg-sidebar: #111114;
+      --bg-surface: #18181c;
+      --bg-hover: #222228;
+      --border: #27272f;
+      --text-main: #f4f4f5;
+      --text-muted: #8e8e99;
+      --accent: #ffffff;
+      --accent-text: #09090b;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Left Sidebar: Minimalist Chat Rooms */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.4px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .status-dot.online { background: var(--emerald); }
+    .status-dot.offline { background: var(--amber); }
+
+    .new-chat-btn {
+      margin: 0 12px 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s;
+    }
+    .new-chat-btn:hover { background: var(--bg-hover); }
+
+    .rooms-label {
+      padding: 6px 16px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .rooms-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .room-item {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.12s;
+    }
+    .room-item:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+    .room-item.active {
+      background: var(--bg-hover);
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .room-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .room-actions {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .room-item:hover .room-actions,
+    .room-item.active .room-actions {
+      display: inline-flex;
+    }
+    .room-act-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.76rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .room-act-btn:hover {
+      color: var(--text-main);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.12s;
+    }
+    .nav-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .topbar {
+      height: 52px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ghost-btn {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .ghost-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-surface);
+    }
+    .ghost-btn.active {
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    /* Centered Chat Stream */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 18px 16px;
+    }
+    .chat-column {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .empty-state {
+      margin-top: 12vh;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+    .empty-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      max-width: 460px;
+      line-height: 1.5;
+    }
+    .empty-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      max-width: 560px;
+    }
+    .suggest-pill {
+      padding: 7px 13px;
+      border-radius: 99px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.79rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .suggest-pill:hover {
+      color: var(--text-main);
+      border-color: #3f3f46;
+      background: var(--bg-hover);
+    }
+
+    /* Messages */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .msg-row.user {
+      align-items: flex-end;
+    }
+    .msg-row.assistant {
+      align-items: flex-start;
+    }
+    .msg-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-tag {
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .msg-bubble {
+      font-size: 0.91rem;
+      line-height: 1.62;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .msg-row.user .msg-bubble {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 15px;
+      border-radius: 14px;
+      border-bottom-right-radius: 4px;
+      max-width: 82%;
+    }
+    .msg-row.assistant .msg-bubble {
+      color: var(--text-main);
+      padding: 4px 0;
+      width: 100%;
+    }
+    .msg-bubble pre {
+      background: #111114;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+    }
+    .msg-bubble code {
+      background: var(--bg-surface);
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 0.84em;
+    }
+    .msg-bubble h3 {
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .msg-bubble a { color: #a1a1aa; text-decoration: underline; }
+    .capture-img {
+      margin-top: 10px;
+      max-width: 380px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* Inline File Action Buttons */
+    .file-actions {
+      display: flex;
+      gap: 8px;
+      margin: 6px 0 10px 0;
+      flex-wrap: wrap;
+    }
+    .file-act-btn {
+      cursor: pointer;
+      background: #27272f;
+      border: 1px solid #3f3f46;
+      color: var(--text-main);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .file-act-btn.primary {
+      background: #ffffff;
+      color: #09090b;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+    .file-act-btn:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    /* Minimalist Loading Animation */
+    .loading-box {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-width: 240px;
+    }
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+    .walle-spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      border-top-color: var(--text-main);
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .typing-dots span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: pulseDot 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulseDot {
+      0%, 80%, 100% { opacity: 0.25; }
+      40% { opacity: 1; }
+    }
+
+    /* Minimalist Bottom Composer Dock */
+    .composer-wrap {
+      padding: 10px 18px 18px;
+      background: var(--bg-main);
+    }
+    .composer-box {
+      max-width: 740px;
+      margin: 0 auto;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s;
+    }
+    .composer-box:focus-within {
+      border-color: #3f3f46;
+    }
+    .chat-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.91rem;
+      font-family: inherit;
+      resize: none;
+      height: 40px;
+      max-height: 120px;
+      outline: none;
+      line-height: 1.45;
+    }
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tool-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-tool {
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s;
+    }
+    .icon-tool:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+    .icon-tool.recording {
+      color: var(--rose);
+      background: rgba(244, 63, 94, 0.12);
+    }
+    .send-btn {
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    .send-btn:hover { opacity: 0.9; }
+    .send-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Slide-Over Drawer for Tasks, Notes & File Search */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 360px;
+      max-width: 92vw;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      z-index: 45;
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--text-main);
+      border-bottom-color: var(--text-main);
+    }
+    .tab-pane {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 14px;
+      overflow-y: auto;
+      gap: 10px;
+    }
+    .tab-pane.active { display: flex; }
+
+    .mini-form {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .input-sm, .select-sm, .textarea-sm {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.81rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .textarea-sm { resize: vertical; min-height: 60px; }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.81rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .todo-title.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .help-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .cam-video-box {
+      width: 100%;
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-video-box video {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Sidebar: Multi-Chat Rooms -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <img src="/WALLE.png" alt="WALLE" style="width:24px; height:24px; border-radius:6px; object-fit:cover;" />
+        <span>WALLE</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:0.73rem; color:var(--text-muted);" title="Status Ollama">
+        <span class="status-dot" id="ollamaDot"></span>
+        <span id="ollamaText">llama3</span>
+      </div>
+    </div>
+
+    <button class="new-chat-btn" onclick="createNewChatRoom()">
+      <span>+ Chat Baru</span>
+      <span style="color:var(--text-muted); font-size:0.75rem;"></span>
+    </button>
+
+    <div class="rooms-label">Riwayat Chat Room</div>
+    <div class="rooms-list" id="roomsListContainer"></div>
+
+    <div class="sidebar-footer">
+      <button class="nav-btn" onclick="toggleDrawer()">
+        <span>🗂️ Tugas, Catatan & File</span>
+        <span id="todoBadgeCount" style="font-size:0.72rem;">0</span>
+      </button>
+      <button class="nav-btn" onclick="openSettingsModal()">
+        <span>⚙️ Pengaturan</span>
+        <span id="sysText" style="font-size:0.72rem;"></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Minimalist Chat Workspace -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" id="activeRoomTitle">Chat Utama</div>
+      <div class="topbar-right">
+        <button class="ghost-btn" id="ttsToggleBtn" onclick="toggleTTS()">🔇 TTS Off</button>
+        <button class="ghost-btn" onclick="toggleDrawer()">🗂️ Panel</button>
+      </div>
+    </header>
+
+    <div class="chat-scroll" id="chatContainer">
+      <div class="chat-column" id="chatColumn"></div>
+    </div>
+
+    <!-- Clean Bottom Input Dock -->
+    <div class="composer-wrap">
+      <div class="composer-box">
+        <textarea
+          id="chatInput"
+          class="chat-input"
+          placeholder="Kirim pesan ke WALLE... (misal: 'Cari file laporan', 'Liat kamera', 'Tambah tugas...')"
+          onkeydown="handleInputKey(event)"
+        ></textarea>
+        <div class="composer-toolbar">
+          <div class="tool-icons">
+            <button class="icon-tool" onclick="openCameraModal()" title="Live Kamera">📷 Kamera</button>
+            <button class="icon-tool" onclick="quickCommand('Screenshot layar dan jelaskan isinya')" title="Analisis Screenshot Layar">🖥️ Layar</button>
+            <button class="icon-tool" onclick="openDrawerTab('files')" title="Cari File di PC">🔍 Cari File</button>
+            <button class="icon-tool" id="pttInputBtn" onclick="triggerVoicePTT()" title="Rekam Suara (Push-to-Talk)">🎙️ Bicara</button>
+          </div>
+          <button class="send-btn" id="sendBtn" onclick="sendChatMessage()">Kirim ↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer (Hidden by Default for Minimalist Look) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="sideDrawer">
+    <div class="drawer-header">
+      <span>Panel Produktivitas</span>
+      <button class="room-act-btn" onclick="toggleDrawer(false)" style="font-size:1rem;">✕</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtn-files" onclick="switchTab('files', this)">🔍 Cari File</button>
+      <button class="tab-btn" id="tabBtn-todos" onclick="switchTab('todos', this)">📋 To-Do</button>
+      <button class="tab-btn" id="tabBtn-notes" onclick="switchTab('notes', this)">📝 Catatan</button>
+    </div>
+
+    <!-- Tab 1: Global File Search -->
+    <div class="tab-pane active" id="tab-files">
+      <div class="mini-form">
+        <div style="display:flex; gap:6px;">
+          <input
+            type="text"
+            id="globalFileSearchInput"
+            class="input-sm"
+            style="flex:1;"
+            placeholder="Ketik nama file di PC..."
+            onkeydown="if(event.key==='Enter') searchFilesFromSidebar()"
+          />
+          <button class="send-btn" id="globalFileSearchBtn" onclick="searchFilesFromSidebar()">Cari</button>
+        </div>
+      </div>
+      <div class="item-list" id="globalSearchResultsContainer"></div>
+    </div>
+
+    <!-- Tab 2: To-Do List -->
+    <div class="tab-pane" id="tab-todos">
+      <div class="mini-form">
+        <input type="text" id="newTodoTitle" class="input-sm" placeholder="Tulis tugas baru..." onkeydown="if(event.key==='Enter') createTodoFromUI()" />
+        <div style="display:flex; gap:6px;">
+          <select id="newTodoPriority" class="select-sm" style="flex:1;">
+            <option value="normal">Normal</option>
+            <option value="high">Penting</option>
+            <option value="low">Santai</option>
+          </select>
+          <button class="send-btn" onclick="createTodoFromUI()">+ Tambah</button>
+        </div>
+      </div>
+      <div class="item-list" id="todoListContainer"></div>
+    </div>
+
+    <!-- Tab 3: Notes -->
+    <div class="tab-pane" id="tab-notes">
+      <div class="mini-form">
+        <input type="text" id="newNoteTitle" class="input-sm" placeholder="Judul catatan..." />
+        <textarea id="newNoteContent" class="textarea-sm" placeholder="Isi catatan..."></textarea>
+        <button class="send-btn" onclick="createNoteFromUI()">Simpan Catatan</button>
+      </div>
+      <div class="item-list" id="noteListContainer"></div>
+    </div>
+  </aside>
+
+  <!-- Live Camera Modal -->
+  <div class="modal-backdrop" id="cameraModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:0.95rem;">📷 Live Kamera WALLE</strong>
+        <button class="room-act-btn" onclick="closeCameraModal()" style="font-size:1rem;">✕</button>
+      </div>
+      <div class="cam-video-box">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <canvas id="webcamCanvas" style="display:none;"></canvas>
+      </div>
+      <div class="help-text" id="camStatusText">Menyiapkan kamera...</div>
+      <input type="text" id="camPromptInput" class="input-sm" value="Jelaskan apa saja yang terlihat di kamera ini" />
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="ghost-btn" onclick="captureViaBackendOpenCV()">Jepret via OpenCV</button>
+        <div style="display:flex; gap:8px;">
+          <button class="ghost-btn" onclick="closeCameraModal()">Batal</button>
+          <button class="send-btn" onclick="captureFromBrowserVideo()">📸 Jepret & Analisis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:0.95rem;">⚙️ Pengaturan WALLE (Hybrid AI)</strong>
+        <button class="room-act-btn" onclick="closeSettingsModal()" style="font-size:1rem;">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Mode Otak AI (Provider)</label>
+        <select id="setAiProvider" class="select-sm">
+          <option value="hybrid">🔄 Hybrid Auto (Utamakan Gemini/Groq → Fallback Ollama Lokal)</option>
+          <option value="gemini">✨ Google Gemini API (Chat + Vision Kamera & Layar)</option>
+          <option value="groq">⚡ Groq API (Super Cepat - Llama 3.3 70B)</option>
+          <option value="ollama">🏠 Ollama Lokal Saja (100% Offline)</option>
+        </select>
+        <span class="help-text">Dalam mode Hybrid, jika API Key diisi dan ada internet, WALLE memakai Cloud API yang cepat & fasih Bahasa Indonesia; saat offline otomatis pindah ke Ollama lokal.</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>✨ Google Gemini API Key</label>
+          <input type="password" id="setGeminiKey" class="input-sm" placeholder="AIzaSy... (dari aistudio.google.com)" />
+        </div>
+        <div class="form-group">
+          <label>Model Gemini</label>
+          <input type="text" id="setGeminiModel" class="input-sm" placeholder="gemini-2.5-flash" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>⚡ Groq API Key (Opsional)</label>
+          <input type="password" id="setGroqKey" class="input-sm" placeholder="gsk_... (dari console.groq.com)" />
+        </div>
+        <div class="form-group">
+          <label>Model Groq</label>
+          <input type="text" id="setGroqModel" class="input-sm" placeholder="llama-3.3-70b-versatile" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.2fr 0.9fr 0.9fr; gap:8px;">
+        <div class="form-group">
+          <label>🏠 Ollama Lokal URL</label>
+          <input type="text" id="setOllamaUrl" class="input-sm" />
+        </div>
+        <div class="form-group">
+          <label>Model Chat Lokal</label>
+          <input type="text" id="setChatModel" class="input-sm" />
+        </div>
+        <div class="form-group">
+          <label>Model Vision Lokal</label>
+          <input type="text" id="setVisionModel" class="input-sm" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Ambang Noise Mic (Kafe = 1200–2500)</label>
+          <input type="number" id="setMicEnergy" class="input-sm" />
+        </div>
+        <div class="form-group">
+          <label>Durasi Rekam Mic (detik)</label>
+          <input type="number" id="setMicPhrase" class="input-sm" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Telegram Bot Token (Opsional)</label>
+          <input type="password" id="setTgToken" class="input-sm" placeholder="Token dari @BotFather" />
+        </div>
+        <div class="form-group">
+          <label>Allowed Chat ID</label>
+          <input type="text" id="setTgChatId" class="input-sm" />
+        </div>
+      </div>
+      <span class="help-text" id="tgStatusHelp"></span>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <div style="display:flex; gap:6px;">
+          <button class="ghost-btn" id="tgToggleBtn" onclick="toggleTelegramBot()">▶️ Telegram Bot</button>
+          <button class="ghost-btn" onclick="shutdownWalleApp()" title="Matikan proses latar belakang WALLE" style="color:var(--rose);">⏻ Matikan Server</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="ghost-btn" onclick="closeSettingsModal()">Tutup</button>
+          <button class="send-btn" onclick="saveSettingsFromModal()">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let appState = {
+      activeSessionId: localStorage.getItem('walle_session_id') || 'default',
+      sessions: [],
+      settings: {},
+      ollama: { online: false },
+      telegram: { running: false },
+      isRecording: false,
+      isBusy: false,
+      loadingTimer: null,
+      camStream: null
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function encodePathAttr(p) {
+      return encodeURIComponent(String(p || ''));
+    }
+
+    function renderFileActionButtons(encodedPath) {
+      return `
+        <div class="file-actions">
+          <button class="file-act-btn primary" onclick="openLocalPath('${encodedPath}', false)">📂 Buka File Sekarang</button>
+          <button class="file-act-btn" onclick="openLocalPath('${encodedPath}', true)">📁 Buka Lokasi Folder</button>
+        </div>`;
+    }
+
+    function renderMarkdown(md) {
+      let html = escapeHtml(md);
+      const fileBlocks = [];
+      html = html.replace(/\[\[FILE_ACTION:([^\]]+)\]\]/g, (_, rawPath) => {
+        const decoded = rawPath.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+        const token = `__FILE_ACTION_TOKEN_${fileBlocks.length}__`;
+        fileBlocks.push(renderFileActionButtons(encodePathAttr(decoded)));
+        return token;
+      });
+      html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      html = html.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      html = html.replace(/^- (.*)$/gm, '• $1');
+      html = html.replace(/\n/g, '<br/>');
+      fileBlocks.forEach((block, idx) => {
+        html = html.replace(`__FILE_ACTION_TOKEN_${idx}__`, block);
+      });
+      return html;
+    }
+
+    async function apiCall(path, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      return await res.json();
+    }
+
+    function toggleDrawer(forceState = null) {
+      const drawer = document.getElementById('sideDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const isOpen = forceState !== null ? forceState : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', isOpen);
+      backdrop.classList.toggle('open', isOpen);
+    }
+
+    function openDrawerTab(tabName) {
+      toggleDrawer(true);
+      const btn = document.getElementById('tabBtn-' + tabName);
+      if (btn) switchTab(tabName, btn);
+      if (tabName === 'files') {
+        setTimeout(() => document.getElementById('globalFileSearchInput').focus(), 100);
+      }
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    // Multi-Chat Room Management
+    async function createNewChatRoom() {
+      if (appState.isBusy) return;
+      const res = await apiCall('/api/sessions/create', 'POST', { title: 'Chat Baru' });
+      if (res.ok && res.session) {
+        appState.activeSessionId = res.session.id;
+        localStorage.setItem('walle_session_id', appState.activeSessionId);
+        await refreshDashboard(true);
+        document.getElementById('chatInput').focus();
+      }
+    }
+
+    async function switchChatRoom(sessionId) {
+      if (appState.isBusy) return;
+      appState.activeSessionId = sessionId;
+      localStorage.setItem('walle_session_id', sessionId);
+      await refreshDashboard(true);
+    }
+
+    async function renameChatRoom(e, sessionId, oldTitle) {
+      e.stopPropagation();
+      const next = prompt('Ubah nama Chat Room:', oldTitle);
+      if (!next || !next.trim()) return;
+      await apiCall('/api/sessions/rename', 'POST', { session_id: sessionId, title: next.trim() });
+      await refreshDashboard(false);
+    }
+
+    async function deleteChatRoom(e, sessionId) {
+      e.stopPropagation();
+      if (!confirm('Hapus chat room ini beserta isinya?')) return;
+      const res = await apiCall('/api/sessions/delete', 'POST', { session_id: sessionId });
+      if (res.ok) {
+        appState.activeSessionId = res.active_session_id || 'default';
+        localStorage.setItem('walle_session_id', appState.activeSessionId);
+        await refreshDashboard(true);
+      }
+    }
+
+    function renderChatRooms(sessions) {
+      const box = document.getElementById('roomsListContainer');
+      box.innerHTML = sessions.map(s => {
+        const isActive = s.id === appState.activeSessionId;
+        const safeTitle = escapeHtml(s.title || 'Chat Baru');
+        return `
+          <div class="room-item ${isActive ? 'active' : ''}" onclick="switchChatRoom('${escapeHtml(s.id)}')">
+            <span class="room-title">💬 ${safeTitle}</span>
+            <span class="room-actions">
+              <button class="room-act-btn" title="Ubah Nama" onclick="renameChatRoom(event, '${escapeHtml(s.id)}', '${safeTitle.replace(/'/g, "\\'")}')">✎</button>
+              <button class="room-act-btn" title="Hapus Room" onclick="deleteChatRoom(event, '${escapeHtml(s.id)}')">✕</button>
+            </span>
+          </div>`;
+      }).join('');
+
+      const activeObj = sessions.find(s => s.id === appState.activeSessionId) || sessions[0];
+      if (activeObj) {
+        document.getElementById('activeRoomTitle').textContent = activeObj.title || 'Chat Baru';
+      }
+    }
+
+    async function refreshDashboard(scrollChat = false) {
+      if (appState.isBusy) return;
+      try {
+        const data = await apiCall(`/api/dashboard?session_id=${encodeURIComponent(appState.activeSessionId)}`);
+        appState.activeSessionId = data.active_session_id || appState.activeSessionId;
+        localStorage.setItem('walle_session_id', appState.activeSessionId);
+        appState.sessions = data.sessions || [];
+        appState.settings = data.settings || {};
+        appState.ollama = data.ollama || { online: false };
+        appState.telegram = data.telegram || { running: false };
+
+        renderChatRooms(appState.sessions);
+
+        const dot = document.getElementById('ollamaDot');
+        const oText = document.getElementById('ollamaText');
+        const prov = (appState.settings.ai_provider || 'hybrid').toLowerCase();
+        const hasGem = Boolean((appState.settings.gemini_api_key || '').trim());
+        const hasGroq = Boolean((appState.settings.groq_api_key || '').trim());
+
+        if (prov === 'gemini' || (prov === 'hybrid' && hasGem)) {
+          dot.className = 'status-dot online';
+          oText.textContent = `✨ ${appState.settings.gemini_model || 'gemini-2.5-flash'}`;
+        } else if (prov === 'groq' || (prov === 'hybrid' && hasGroq)) {
+          dot.className = 'status-dot online';
+          oText.textContent = `⚡ ${appState.settings.groq_model || 'groq'}`;
+        } else {
+          dot.className = appState.ollama.online ? 'status-dot online' : 'status-dot offline';
+          oText.textContent = `🏠 ${appState.settings.chat_model || 'llama3'}`;
+        }
+
+        if (data.system) {
+          document.getElementById('sysText').textContent = `RAM ${data.system.ram_percent}%`;
+        }
+
+        const ttsOn = appState.settings.tts_enabled === 'true';
+        const ttsBtn = document.getElementById('ttsToggleBtn');
+        ttsBtn.textContent = ttsOn ? '🔊 TTS On' : '🔇 TTS Off';
+        ttsBtn.className = ttsOn ? 'ghost-btn active' : 'ghost-btn';
+
+        renderMessages(data.messages || [], scrollChat);
+        renderTodos(data.todos || []);
+        renderNotes(data.notes || []);
+      } catch (e) {
+        console.error('Failed to load dashboard:', e);
+      }
+    }
+
+    function renderMessages(messages, scrollBottom) {
+      const col = document.getElementById('chatColumn');
+      const scroller = document.getElementById('chatContainer');
+      if (!messages.length) {
+        col.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-title">Ada yang bisa WALLE bantu?</div>
+            <div class="empty-sub">Asisten AI lokal untuk mencari file di seluruh PC, melihat kamera & layar, mengatur tugas, dan menjalankan aplikasi.</div>
+            <div class="empty-suggestions">
+              <span class="suggest-pill" onclick="fillPrompt('Cari file ')">🔍 Cari file di PC</span>
+              <span class="suggest-pill" onclick="openCameraModal()">📷 Live Kamera</span>
+              <span class="suggest-pill" onclick="quickCommand('Screenshot layar dan jelaskan isinya')">🖥️ Analisis layar</span>
+              <span class="suggest-pill" onclick="quickCommand('Status PC')">💻 Status PC</span>
+              <span class="suggest-pill" onclick="fillPrompt('Tambah tugas: ')">📋 Tambah tugas</span>
+            </div>
+          </div>`;
+        return;
+      }
+
+      col.innerHTML = messages.map(m => {
+        const isUser = m.role === 'user';
+        const toolBadge = (!isUser && m.tool_name) ? `<span class="tool-tag">${escapeHtml(m.tool_name)}</span>` : '';
+        const imgHtml = m.image_url
+          ? `<a href="${m.image_url}" target="_blank"><img src="${m.image_url}" class="capture-img" alt="Capture" /></a>`
+          : '';
+        return `
+          <div class="msg-row ${isUser ? 'user' : 'assistant'}">
+            ${!isUser ? `<div class="msg-meta"><strong>WALLE</strong> ${toolBadge}</div>` : ''}
+            <div class="msg-bubble">
+              ${isUser ? escapeHtml(m.content) : renderMarkdown(m.content)}
+              ${imgHtml}
+            </div>
+          </div>`;
+      }).join('');
+
+      if (scrollBottom) {
+        scroller.scrollTop = scroller.scrollHeight;
+      }
+    }
+
+    function showLoadingBubble(userText) {
+      const col = document.getElementById('chatColumn');
+      const scroller = document.getElementById('chatContainer');
+      const emptyEl = col.querySelector('.empty-state');
+      if (emptyEl) col.innerHTML = '';
+
+      const startTs = Date.now();
+      col.innerHTML += `
+        <div class="msg-row user">
+          <div class="msg-bubble">${escapeHtml(userText)}</div>
+        </div>
+        <div class="msg-row assistant" id="walleLoadingRow">
+          <div class="msg-meta"><strong>WALLE</strong> <span class="tool-tag" id="walleLoadingTimer">0.0s</span></div>
+          <div class="loading-box">
+            <div class="loading-row">
+              <div class="walle-spinner"></div>
+              <span id="walleLoadingSub">Memproses jawaban</span>
+              <span class="typing-dots"><span></span><span></span><span></span></span>
+            </div>
+          </div>
+        </div>`;
+      scroller.scrollTop = scroller.scrollHeight;
+
+      if (appState.loadingTimer) clearInterval(appState.loadingTimer);
+      appState.loadingTimer = setInterval(() => {
+        const el = document.getElementById('walleLoadingTimer');
+        const sub = document.getElementById('walleLoadingSub');
+        if (!el) return;
+        const sec = ((Date.now() - startTs) / 1000).toFixed(1);
+        el.textContent = `${sec}s`;
+        if (sec > 7 && sub) {
+          sub.textContent = 'Memuat model Ollama di RAM';
+        }
+      }, 200);
+    }
+
+    function stopLoadingBubble() {
+      if (appState.loadingTimer) {
+        clearInterval(appState.loadingTimer);
+        appState.loadingTimer = null;
+      }
+    }
+
+    async function sendChatMessage(overrideText = null, source = 'web') {
+      if (appState.isBusy) return;
+      const input = document.getElementById('chatInput');
+      const text = (overrideText !== null ? overrideText : input.value).trim();
+      if (!text) return;
+      if (overrideText === null) input.value = '';
+
+      appState.isBusy = true;
+      const sendBtn = document.getElementById('sendBtn');
+      sendBtn.disabled = true;
+
+      showLoadingBubble(text);
+
+      try {
+        await apiCall('/api/chat', 'POST', {
+          message: text,
+          source,
+          session_id: appState.activeSessionId
+        });
+      } catch (e) {
+        alert('Gagal mengirim pesan: ' + e);
+      } finally {
+        stopLoadingBubble();
+        appState.isBusy = false;
+        sendBtn.disabled = false;
+        await refreshDashboard(true);
+      }
+    }
+
+    function quickCommand(cmd) {
+      sendChatMessage(cmd, 'web');
+    }
+
+    function fillPrompt(prefix) {
+      const input = document.getElementById('chatInput');
+      input.value = prefix;
+      input.focus();
+    }
+
+    function handleInputKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    }
+
+    // Global File Search & Open
+    async function openLocalPath(encodedPath, revealInExplorer) {
+      const path = decodeURIComponent(encodedPath);
+      const res = await apiCall('/api/files/open', 'POST', { path, reveal: revealInExplorer });
+      if (!res.ok) alert(res.error || 'Gagal membuka lokasi file.');
+    }
+
+    async function searchFilesFromSidebar() {
+      const input = document.getElementById('globalFileSearchInput');
+      const btn = document.getElementById('globalFileSearchBtn');
+      const box = document.getElementById('globalSearchResultsContainer');
+      const q = input.value.trim();
+      if (!q) return;
+
+      btn.disabled = true;
+      box.innerHTML = `<div class="item-card"><div class="loading-row"><div class="walle-spinner"></div><span>Memindai folder PC...</span></div></div>`;
+
+      try {
+        const res = await apiCall('/api/files/search', 'POST', { query: q });
+        const list = res.results || [];
+        if (!list.length) {
+          box.innerHTML = `<div style="color:var(--text-muted); font-size:0.79rem; padding:6px;">Tidak ditemukan "${escapeHtml(q)}".</div>`;
+          return;
+        }
+        box.innerHTML = list.map(item => {
+          const enc = encodePathAttr(item.path);
+          return `
+            <div class="item-card">
+              <div class="item-row">
+                <strong style="word-break:break-all;">${item.is_dir ? '📁' : '📄'} ${escapeHtml(item.name)}</strong>
+                <span style="font-size:0.7rem; color:var(--text-muted);">${item.is_dir ? 'Folder' : item.size_kb + ' KB'}</span>
+              </div>
+              <div style="font-size:0.71rem; color:var(--text-muted); word-break:break-all;">${escapeHtml(item.path)}</div>
+              <div style="display:flex; gap:6px; margin-top:4px;">
+                <button class="file-act-btn" onclick="openLocalPath('${enc}', false)">📂 Buka File</button>
+                <button class="file-act-btn" onclick="openLocalPath('${enc}', true)">📁 Buka Folder</button>
+              </div>
+            </div>`;
+        }).join('');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Drawer Todos & Notes
+    function renderTodos(todos) {
+      const activeCnt = todos.filter(t => !t.completed).length;
+      document.getElementById('todoBadgeCount').textContent = activeCnt;
+      const box = document.getElementById('todoListContainer');
+      if (!todos.length) {
+        box.innerHTML = `<div style="color:var(--text-muted); font-size:0.79rem; padding:8px;">Belum ada tugas.</div>`;
+        return;
+      }
+      box.innerHTML = todos.map(t => `
+        <div class="item-card">
+          <div class="item-row">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;">
+              <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodoItem(${t.id})" />
+              <span class="todo-title ${t.completed ? 'done' : ''}">${escapeHtml(t.title)}</span>
+            </label>
+            <button class="room-act-btn" onclick="deleteTodoItem(${t.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderNotes(notes) {
+      const box = document.getElementById('noteListContainer');
+      if (!notes.length) {
+        box.innerHTML = `<div style="color:var(--text-muted); font-size:0.79rem; padding:8px;">Belum ada catatan.</div>`;
+        return;
+      }
+      box.innerHTML = notes.map(n => `
+        <div class="item-card">
+          <div class="item-row">
+            <strong>${escapeHtml(n.title)}</strong>
+            <button class="room-act-btn" onclick="deleteNoteItem(${n.id})">✕</button>
+          </div>
+          <div style="color:var(--text-muted); font-size:0.78rem; white-space:pre-wrap;">${escapeHtml(n.content)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function createTodoFromUI() {
+      const titleEl = document.getElementById('newTodoTitle');
+      const prioEl = document.getElementById('newTodoPriority');
+      if (!titleEl.value.trim()) return;
+      await apiCall('/api/todos', 'POST', { title: titleEl.value.trim(), priority: prioEl.value });
+      titleEl.value = '';
+      await refreshDashboard(false);
+    }
+
+    async function toggleTodoItem(id) {
+      await apiCall('/api/todos/toggle', 'POST', { id });
+      await refreshDashboard(false);
+    }
+
+    async function deleteTodoItem(id) {
+      await apiCall('/api/todos/delete', 'POST', { id });
+      await refreshDashboard(false);
+    }
+
+    async function createNoteFromUI() {
+      const t = document.getElementById('newNoteTitle');
+      const c = document.getElementById('newNoteContent');
+      if (!t.value.trim() || !c.value.trim()) return;
+      await apiCall('/api/notes', 'POST', { title: t.value.trim(), content: c.value.trim() });
+      t.value = '';
+      c.value = '';
+      await refreshDashboard(false);
+    }
+
+    async function deleteNoteItem(id) {
+      await apiCall('/api/notes/delete', 'POST', { id });
+      await refreshDashboard(false);
+    }
+
+    // Live Camera Modal
+    async function openCameraModal() {
+      document.getElementById('cameraModal').classList.add('open');
+      const video = document.getElementById('webcamVideo');
+      const status = document.getElementById('camStatusText');
+      status.textContent = 'Mengaktifkan kamera...';
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          appState.camStream = stream;
+          video.srcObject = stream;
+          status.textContent = 'Live Kamera aktif.';
+        } else {
+          status.textContent = 'Gunakan tombol "Jepret via OpenCV".';
+        }
+      } catch (err) {
+        status.textContent = `Kamera browser tidak aktif (${err.message}). Gunakan tombol "Jepret via OpenCV".`;
+      }
+    }
+
+    function closeCameraModal() {
+      document.getElementById('cameraModal').classList.remove('open');
+      if (appState.camStream) {
+        appState.camStream.getTracks().forEach(t => t.stop());
+        appState.camStream = null;
+      }
+    }
+
+    async function captureFromBrowserVideo() {
+      const video = document.getElementById('webcamVideo');
+      const canvas = document.getElementById('webcamCanvas');
+      const prompt = document.getElementById('camPromptInput').value.trim() || 'Jelaskan apa yang terlihat di kamera ini';
+
+      if (!appState.camStream || !video.videoWidth) {
+        await captureViaBackendOpenCV();
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+
+      closeCameraModal();
+      appState.isBusy = true;
+      showLoadingBubble(`📷 [Live Kamera] ${prompt}`);
+
+      try {
+        await apiCall('/api/vision/webcam_browser', 'POST', {
+          image: dataUrl,
+          prompt,
+          session_id: appState.activeSessionId
+        });
+      } finally {
+        stopLoadingBubble();
+        appState.isBusy = false;
+        await refreshDashboard(true);
+      }
+    }
+
+    async function captureViaBackendOpenCV() {
+      const prompt = document.getElementById('camPromptInput').value.trim() || 'Lihat kamera';
+      closeCameraModal();
+      await sendChatMessage(`Lihat kamera: ${prompt}`, 'web');
+    }
+
+    // Voice Push-to-Talk
+    async function triggerVoicePTT() {
+      if (appState.isRecording || appState.isBusy) return;
+      appState.isRecording = true;
+      const btn = document.getElementById('pttInputBtn');
+      btn.classList.add('recording');
+      btn.textContent = '🔴 Mendengarkan...';
+
+      try {
+        const res = await apiCall('/api/voice/listen', 'POST', {});
+        if (res.ok && res.text) {
+          appState.isRecording = false;
+          btn.classList.remove('recording');
+          btn.textContent = '🎙️ Bicara';
+          await sendChatMessage(res.text, 'voice');
+          return;
+        } else {
+          alert(res.error || 'Suara tidak terdeteksi.');
+        }
+      } finally {
+        appState.isRecording = false;
+        btn.classList.remove('recording');
+        btn.textContent = '🎙️ Bicara';
+      }
+    }
+
+    async function toggleTTS() {
+      const next = appState.settings.tts_enabled === 'true' ? 'false' : 'true';
+      await apiCall('/api/settings', 'POST', { tts_enabled: next });
+      await refreshDashboard(false);
+    }
+
+    // Settings Modal
+    function openSettingsModal() {
+      const s = appState.settings;
+      document.getElementById('setAiProvider').value = s.ai_provider || 'hybrid';
+      document.getElementById('setGeminiKey').value = s.gemini_api_key || '';
+      document.getElementById('setGeminiModel').value = s.gemini_model || 'gemini-2.5-flash';
+      document.getElementById('setGroqKey').value = s.groq_api_key || '';
+      document.getElementById('setGroqModel').value = s.groq_model || 'llama-3.3-70b-versatile';
+      document.getElementById('setOllamaUrl').value = s.ollama_url || 'http://localhost:11434';
+      document.getElementById('setChatModel').value = s.chat_model || 'llama3';
+      document.getElementById('setVisionModel').value = s.vision_model || 'llava';
+      document.getElementById('setMicEnergy').value = s.mic_energy_threshold || '1200';
+      document.getElementById('setMicPhrase').value = s.mic_phrase_limit || '7';
+      document.getElementById('setTgToken').value = s.telegram_bot_token || '';
+      document.getElementById('setTgChatId').value = s.telegram_allowed_chat_id || '';
+
+      const tg = appState.telegram;
+      document.getElementById('tgStatusHelp').textContent = tg.last_seen_chat_id
+        ? `Chat ID terakhir: ${tg.last_seen_chat_id}`
+        : (tg.last_error || '');
+
+      const tgBtn = document.getElementById('tgToggleBtn');
+      tgBtn.textContent = tg.running ? '⏹️ Stop Telegram' : '▶️ Start Telegram';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    async function saveSettingsFromModal() {
+      await apiCall('/api/settings', 'POST', {
+        ai_provider: document.getElementById('setAiProvider').value,
+        gemini_api_key: document.getElementById('setGeminiKey').value.trim(),
+        gemini_model: document.getElementById('setGeminiModel').value.trim() || 'gemini-2.5-flash',
+        groq_api_key: document.getElementById('setGroqKey').value.trim(),
+        groq_model: document.getElementById('setGroqModel').value.trim() || 'llama-3.3-70b-versatile',
+        ollama_url: document.getElementById('setOllamaUrl').value.trim(),
+        chat_model: document.getElementById('setChatModel').value.trim(),
+        vision_model: document.getElementById('setVisionModel').value.trim(),
+        mic_energy_threshold: document.getElementById('setMicEnergy').value.trim(),
+        mic_phrase_limit: document.getElementById('setMicPhrase').value.trim(),
+        telegram_bot_token: document.getElementById('setTgToken').value.trim(),
+        telegram_allowed_chat_id: document.getElementById('setTgChatId').value.trim(),
+      });
+      closeSettingsModal();
+      await refreshDashboard(false);
+    }
+
+    async function shutdownWalleApp() {
+      if (!confirm('Matikan server latar belakang WALLE sekarang?')) return;
+      try {
+        await apiCall('/api/app/shutdown', 'POST', {});
+      } catch (e) {}
+      document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#8e8e99;font-family:sans-serif;">Server WALLE telah dimatikan. Anda dapat menutup jendela ini.</div>';
+    }
+
+    async function toggleTelegramBot() {
+      await apiCall('/api/settings', 'POST', {
+        telegram_bot_token: document.getElementById('setTgToken').value.trim(),
+        telegram_allowed_chat_id: document.getElementById('setTgChatId').value.trim(),
+      });
+      const action = appState.telegram.running ? 'stop' : 'start';
+      const res = await apiCall('/api/telegram/toggle', 'POST', { action });
+      if (!res.ok) alert(res.error || 'Gagal menjalankan Telegram Bot');
+      await refreshDashboard(false);
+      openSettingsModal();
+    }
+
+    refreshDashboard(true);
+    setInterval(() => refreshDashboard(false), 15000);
+  </script>
+</body>
+</html>

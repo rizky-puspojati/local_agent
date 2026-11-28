@@ -138,48 +138,48 @@ def tanya_ollama(pertanyaan):
 def jalankan_agent():
     pengenal_suara = sr.Recognizer()
 
-    pengenal_suara.energy_threshold = 300  # Ambang batas volume suara (makin tinggi = makin tidak sensitif noise)
-    pengenal_suara.dynamic_energy_threshold = True  # Menyesuaikan sensitivitas suara secara otomatis
-    pengenal_suara.pause_threshold = 2.0  # Jeda diam (dalam detik) sebelum dianggap selesai bicara (naikkan dari 1.5 ke 2.0)
-    pengenal_suara.non_speaking_duration = 0.8  # Beri ruang napas saat bicara
-    
+    pengenal_suara.energy_threshold = 1200  # Ambang batas volume suara (makin tinggi = makin tidak sensitif noise)
+    pengenal_suara.dynamic_energy_threshold = False  # Menyesuaikan sensitivitas suara secara otomatis
+    pengenal_suara.pause_threshold = 0.8  # Jeda diam (dalam detik) sebelum dianggap selesai bicara
+    pengenal_suara.non_speaking_duration = 0.5  # Beri ruang napas saat bicara
+
     with sr.Microphone() as sumber_suara:
         print("Mengkondisikan mikrofon dari kebisingan ruangan...")
-        pengenal_suara.adjust_for_ambient_noise(sumber_suara, duration=1)
+        pengenal_suara.adjust_for_ambient_noise(sumber_suara, duration=2)
+        pengenal_suara.energy_threshold = max(pengenal_suara.energy_threshold, 1200)
 
-    bicara("Agent lokal siap digunakan. Silahkan bicara!!!")
+        bicara("Agent lokal siap digunakan. Silahkan bicara!!!")
 
-    while True:
-        with sr.Microphone() as sumber_suara:
+        while True:
             print("\nMendengarkan......")
             try:
-                audio = pengenal_suara.listen(sumber_suara, timeout=5, phrase_time_limit=15)
+                audio = pengenal_suara.listen(sumber_suara, timeout=5, phrase_time_limit=7)
             except sr.WaitTimeoutError:
                 continue
 
-        try:
-            teks_perintah = pengenal_suara.recognize_google(audio, language="id-ID").lower()
-            print(f"Anda: {teks_perintah}")
+            try:
+                teks_perintah = pengenal_suara.recognize_google(audio, language="id-ID").lower()
+                print(f"Anda: {teks_perintah}")
 
-            if "berhenti" in teks_perintah or "matikan agent" in teks_perintah:
-                bicara("Sampai jumpa!!!")
-                break
+                if "berhenti" in teks_perintah or "matikan agent" in teks_perintah:
+                    bicara("Sampai jumpa!!!")
+                    break
 
-            if eksekusi_sistem(teks_perintah):
-                continue
+                if eksekusi_sistem(teks_perintah):
+                    continue
 
-            elif "lihat" in teks_perintah or "apa di depanmu" in teks_perintah or "foto" in teks_perintah:
-                hasil_penglihatan = analisis_gambar()
-                bicara(hasil_penglihatan)
+                elif "lihat" in teks_perintah or "apa di depanmu" in teks_perintah or "foto" in teks_perintah:
+                    hasil_penglihatan = analisis_gambar()
+                    bicara(hasil_penglihatan)
 
-            else:
-                jawaban = tanya_ollama(teks_perintah)
-                bicara(jawaban)
+                else:
+                    jawaban = tanya_ollama(teks_perintah)
+                    bicara(jawaban)
 
-        except sr.UnknownValueError:
-            pass
-        except sr.RequestError:
-            print("Error pada sistem pengenalan suara....")
+            except sr.UnknownValueError:
+                pass
+            except sr.RequestError:
+                print("Error pada sistem pengenalan suara....")
 
 if __name__ == "__main__":
     jalankan_agent()
