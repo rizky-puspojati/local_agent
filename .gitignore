@@ -1,0 +1,20 @@
+# Database lokal, API Key, riwayat chat, catatan, & memori
+data/
+*.db
+*.sqlite
+*.sqlite3
+.env
+
+# Foto webcam, screenshot layar, & audio sementara
+static/captures/
+mata_agent.jpg
+*.mp3
+
+# Virtual environment & cache Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Shortcut Windows lokal
+*.lnk
